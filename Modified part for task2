@@ -1,0 +1,195 @@
+conn.execute(text("""                        
+DROP TABLE IF EXISTS Stops;
+DROP TABLE IF EXISTS Businesses;    
+DROP TABLE IF EXISTS Income;
+DROP TABLE IF EXISTS Population;   
+DROP TABLE IF EXISTS Sa2;
+DROP TABLE IF EXISTS pois;
+DROP TABLE IF EXISTS Schools;
+                                    
+CREATE TABLE Population(
+    sa2_code int PRIMARY KEY,
+    sa2_name varchar(500),
+    "0-4_people" int,
+    "5-9_people" int,
+    "10-14_people" int,
+    "15-19_people" int,
+    "20-24_people" int,
+    "25-29_people" int,
+    "30-34_people" int,
+    "35-39_people" int,
+    "40-44_people" int,
+    "45-49_people" int,
+    "50-54_people" int,
+    "55-59_people" int,
+    "60-64_people" int,
+    "65-69_people" int,
+    "70-74_people" int,
+    "75-79_people" int,
+    "80-84_people" int,
+    "85-and-over_people" int,
+    total_people int
+);
+
+CREATE TABLE Businesses(
+    industry_code char(1),
+    industry_name varchar(500),
+    sa2_code int,
+    sa2_name varchar(500),
+    "0_to_50k_businesses" int,
+    "50k_to_200k_businesses" int,
+    "200k_to_2m_businesses" int,
+    "2m_to_5m_businesses" int,
+    "5m_to_10m_businesses" int,
+    "10m_or_more_businesses" int,
+    total_businesses int,
+    PRIMARY KEY (industry_code, sa2_code)                    
+);
+                  
+CREATE TABLE Income(
+    sa2_code21 int PRIMARY KEY,
+    sa2_name varchar(500),
+    earners int,
+    median_age int,
+    median_income int,
+    mean_income int
+);    
+
+CREATE TABLE Sa2(
+    "SA2_CODE21" int PRIMARY KEY,
+    "SA2_NAME21" varchar(500),
+    "CHG_FLAG21" int,
+    "CHG_LBL21" varchar(500),
+    "SA3_CODE21" int,
+    "SA3_NAME21" varchar(500),
+    "SA4_CODE21" int,
+    "SA4_NAME21" varchar(500),
+    "GCC_CODE21" varchar(7),
+    "GCC_NAME21" varchar(500),
+    "STE_CODE21" int,
+    "STE_NAME21" varchar(50),
+    "AUS_CODE21" varchar(5),
+    "AUS_NAME21" varchar(20),           
+    "AREASQKM21" float,
+    "LOCI_URI21" varchar(500),
+    geom GEOMETRY(MULTIPOLYGON, 4326)
+);
+
+CREATE TABLE Stops(
+    stop_id varchar(20) PRIMARY KEY,
+    stop_name varchar(500),
+    geom GEOMETRY(Point,4326),
+    wheelchair_boarding int
+);
+
+
+CREATE TABLE pois(
+    sa4_code int,
+    sa4_name varchar(100),
+    sa2_code int,
+    sa2_name varchar(100),
+    poi_group int,
+    geom GEOMETRY(Point, 4326)
+);
+
+CREATE TABLE Schools(
+    "USE_ID" smallint PRIMARY KEY,
+    "CATCH_TYPE" varchar(50),
+    "USE_DESC" varchar(100),
+    "KINDERGART" char(1),
+    "YEAR1" char(1),
+    "YEAR2" char(1),
+    "YEAR3" char(1),
+    "YEAR4" char(1),
+    "YEAR5" char(1),
+    "YEAR6" char(1),
+    "YEAR7" char(1),
+    "YEAR8" char(1),
+    "YEAR9" char(1),
+    "YEAR10" char(1),
+    "YEAR11" char(1),
+    "YEAR12" char(1),
+    geom GEOMETRY(MULTIPOLYGON, 4326)
+);"""))
+
+
+
+
+Here I change the name of the table and add several new attributes. Note that sa2_code and sa4_code are all int
+
+
+
+
+-------------------------------------------------------------------------------------
+
+Here I expand the JSONB
+
+import json
+import time as t
+from sqlalchemy.dialects.postgresql import JSONB
+
+def nearbyPOI_polygon(multipolygon, filters={}):
+    baseURL = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_POI/MapServer/0/query'
+    mp_str = multipolygon.data
+    geometry = wkt.loads(mp_str)
+    envelope = geometry.envelope
+    bounds = envelope.bounds
+    params = {
+        'geometry': f'{{"xmin":{bounds[0]},"ymin":{bounds[1]},"xmax":{bounds[2]},"ymax":{bounds[3]}}}"',
+        'outFields': '*',
+        'returnGeometry': 'true',
+        'f': 'json'
+    }
+    response = requests.get(baseURL, params=params)
+    return json.loads(response.text)['features']
+
+def load_sa_regions(sa4_code):
+    sa2_in_sa4 = sa2_df1[sa2_df1['SA4_CODE21'] == sa4_code]
+    return sa2_in_sa4
+
+def find_bounding_boxes(sa2_df1):
+    my_dict = {"sa4_code": [], "sa4_name": [], "sa2_code": [] , "sa2_name": [], "poi_group": []  , "geom": []}
+    for index, region in sa2_df1.iterrows():
+        t.sleep(2)
+        features = nearbyPOI_polygon(region['geom'])
+        for feature in features:
+            my_dict["sa4_code"].append(int(region['SA4_CODE21']))
+            my_dict["sa4_name"].append(region['SA4_NAME21'])
+            my_dict["sa2_code"].append(int(region['SA2_CODE21']))
+            my_dict["sa2_name"].append(region['SA2_NAME21'])
+            my_dict["poi_group"].append(feature['attributes']['poigroup'])
+            geometry_data = feature['geometry']
+            x_coord = geometry_data['x']
+            y_coord = geometry_data['y']
+            ewkt_string = f'SRID={srid};POINT({float(x_coord)} {float(y_coord)})'
+            my_dict["geom"].append(ewkt_string)
+    return pd.DataFrame(my_dict)
+
+sa2_Baulkham_Hills_and_Hawkesbury = load_sa_regions('115') 
+sa2_Parra = load_sa_regions('125') 
+sa2_InnerSouth = load_sa_regions('117') 
+
+API_baulko = find_bounding_boxes(sa2_Baulkham_Hills_and_Hawkesbury)
+API_baulko.to_sql("pois", con=conn, if_exists='append', index=False, dtype={"geom": Geometry("POINT", srid=4326)})
+API_parra = find_bounding_boxes(sa2_Parra)
+API_parra.to_sql("pois", con=conn, if_exists='append', index=False, dtype={'POIs': JSONB})
+API_south = find_bounding_boxes(sa2_InnerSouth)
+API_south.to_sql("pois", con=conn, if_exists='append', index=False, dtype={'POIs': JSONB})
+query(conn, "SELECT * from pois")
+
+
+
+
+
+---------------------------------------------------------------------------------------
+
+
+POIMetric AS (
+    SELECT
+        poi.sa2_code, 
+        COUNT(*) AS poi_count 
+    FROM pois poi   
+    JOIN SA2Population p ON poi.sa2_code = p.sa2_code 
+    WHERE poi.poi_group IN (1,3)
+    GROUP BY poi.sa2_code 
+),

@@ -1,0 +1,82 @@
+sa2_code21,sa2_name,median_income,mean_income,SA4_CODE21,SA4_NAME21
+115011290,Baulkham Hills - East,63900.0,76499.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011291,Baulkham Hills (West) - Bella Vista,62992.0,84440.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011294,Glenhaven,61325.0,111371.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011296,West Pennant Hills,61915.0,97320.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011553,Castle Hill - Central,60000.0,77405.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011554,Castle Hill - East,52504.0,81107.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011555,Castle Hill - North,59169.0,87186.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011556,Castle Hill - South,61822.0,83050.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011557,Castle Hill - West,67129.0,88425.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011558,Cherrybrook,60765.0,81260.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011621,Kellyville - East,65240.0,81383.0,115,Sydney - Baulkham Hills and Hawkesbury
+115011622,Kellyville - West,68909.0,86547.0,115,Sydney - Baulkham Hills and Hawkesbury
+115021297,Dural - Kenthurst - Wisemans Ferry,58477.0,93469.0,115,Sydney - Baulkham Hills and Hawkesbury
+115021298,Galston - Laughtondale,55146.0,83525.0,115,Sydney - Baulkham Hills and Hawkesbury
+115031299,Bilpin - Colo - St Albans,48994.0,63255.0,115,Sydney - Baulkham Hills and Hawkesbury
+115031300,Kurrajong Heights - Ebenezer,58312.0,72379.0,115,Sydney - Baulkham Hills and Hawkesbury
+115041301,Pitt Town - McGraths Hill,59933.0,74975.0,115,Sydney - Baulkham Hills and Hawkesbury
+115041623,Box Hill - Nelson,73844.0,81443.0,115,Sydney - Baulkham Hills and Hawkesbury
+115041624,North Kellyville,72312.0,87460.0,115,Sydney - Baulkham Hills and Hawkesbury
+115041625,Rouse Hill - Beaumont Hills,67138.0,83044.0,115,Sydney - Baulkham Hills and Hawkesbury
+117011320,Banksmeadow,76518.0,84640.0,117,Sydney - City and Inner South
+117011321,Botany,70363.0,81532.0,117,Sydney - City and Inner South
+117011323,Pagewood - Hillsdale - Daceyville,57335.0,70247.0,117,Sydney - City and Inner South
+117011324,Port Botany Industrial,74704.0,79390.0,117,Sydney - City and Inner South
+117011325,Sydney Airport,48082.0,53695.0,117,Sydney - City and Inner South
+117011634,Eastlakes,51180.0,62536.0,117,Sydney - City and Inner South
+117011635,Mascot,54485.0,66019.0,117,Sydney - City and Inner South
+117021327,Petersham - Stanmore,71474.0,92971.0,117,Sydney - City and Inner South
+117021328,Sydenham - Tempe - St Peters,72318.0,83927.0,117,Sydney - City and Inner South
+117021636,Marrickville - North,71111.0,86927.0,117,Sydney - City and Inner South
+117021637,Marrickville - South,63307.0,78387.0,117,Sydney - City and Inner South
+117031329,Darlinghurst,77084.0,116796.0,117,Sydney - City and Inner South
+117031330,Erskineville - Alexandria,87640.0,101943.0,117,Sydney - City and Inner South
+117031331,Glebe - Forest Lodge,70488.0,97888.0,117,Sydney - City and Inner South
+117031333,Potts Point - Woolloomooloo,77966.0,123729.0,117,Sydney - City and Inner South
+117031336,Surry Hills,74509.0,104386.0,117,Sydney - City and Inner South
+117031638,Camperdown - Darlington,67591.0,86998.0,117,Sydney - City and Inner South
+117031639,Chippendale,47437.0,74507.0,117,Sydney - City and Inner South
+117031640,Newtown (NSW),72295.0,90727.0,117,Sydney - City and Inner South
+117031641,Pyrmont,65158.0,99584.0,117,Sydney - City and Inner South
+117031642,Redfern,70057.0,93447.0,117,Sydney - City and Inner South
+117031643,Rosebery - Beaconsfield,68972.0,81491.0,117,Sydney - City and Inner South
+117031644,Sydney (North) - Millers Point,62966.0,153478.0,117,Sydney - City and Inner South
+117031645,Sydney (South) - Haymarket,35875.0,61273.0,117,Sydney - City and Inner South
+117031646,Ultimo,41075.0,59051.0,117,Sydney - City and Inner South
+117031647,Waterloo,68417.0,80782.0,117,Sydney - City and Inner South
+117031648,Zetland,64176.0,77924.0,117,Sydney - City and Inner South
+125011475,Rookwood Cemetery,83172.0,77432.0,125,Sydney - Parramatta
+125011582,Auburn - Central,38824.0,46087.0,125,Sydney - Parramatta
+125011583,Auburn - North,39571.0,44283.0,125,Sydney - Parramatta
+125011584,Auburn - South,41555.0,49636.0,125,Sydney - Parramatta
+125011585,Berala,43527.0,51117.0,125,Sydney - Parramatta
+125011586,Lidcombe,43794.0,55299.0,125,Sydney - Parramatta
+125011587,Regents Park,44166.0,51918.0,125,Sydney - Parramatta
+125011709,Silverwater - Newington,58967.0,73725.0,125,Sydney - Parramatta
+125011710,Wentworth Point - Sydney Olympic Park,59389.0,69160.0,125,Sydney - Parramatta
+125021477,Ermington - Rydalmere,56447.0,67507.0,125,Sydney - Parramatta
+125021478,Oatlands - Dundas Valley,53252.0,69377.0,125,Sydney - Parramatta
+125021711,Carlingford - East,50441.0,68294.0,125,Sydney - Parramatta
+125021712,Carlingford - West,50750.0,66462.0,125,Sydney - Parramatta
+125031479,Chester Hill - Sefton,44312.0,52231.0,125,Sydney - Parramatta
+125031480,Fairfield - East,44436.0,49549.0,125,Sydney - Parramatta
+125031481,Granville - Clyde,43861.0,51105.0,125,Sydney - Parramatta
+125031483,Guildford - South Granville,41317.0,49647.0,125,Sydney - Parramatta
+125031484,Guildford West - Merrylands West,48741.0,55815.0,125,Sydney - Parramatta
+125031486,Smithfield Industrial,61542.0,86219.0,125,Sydney - Parramatta
+125031487,Yennora Industrial,55912.0,52179.0,125,Sydney - Parramatta
+125031713,Greystanes - South,56051.0,64735.0,125,Sydney - Parramatta
+125031714,Merrylands - Holroyd,47368.0,55299.0,125,Sydney - Parramatta
+125031715,Pemulwuy - Greystanes (North),64512.0,73516.0,125,Sydney - Parramatta
+125031716,South Wentworthville,52904.0,61117.0,125,Sydney - Parramatta
+125041489,North Parramatta,60308.0,68796.0,125,Sydney - Parramatta
+125041490,North Rocks,60195.0,76002.0,125,Sydney - Parramatta
+125041491,Northmead,62838.0,73276.0,125,Sydney - Parramatta
+125041493,Toongabbie - Constitution Hill,57948.0,66941.0,125,Sydney - Parramatta
+125041494,Winston Hills,63148.0,75686.0,125,Sydney - Parramatta
+125041588,Pendle Hill - Girraween,58105.0,67715.0,125,Sydney - Parramatta
+125041589,Wentworthville - Westmead,59547.0,69261.0,125,Sydney - Parramatta
+125041717,Parramatta - North,63263.0,72854.0,125,Sydney - Parramatta
+125041718,Parramatta - South,51837.0,61318.0,125,Sydney - Parramatta
+125041719,Rosehill - Harris Park,50684.0,58089.0,125,Sydney - Parramatta

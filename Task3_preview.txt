@@ -1,0 +1,140 @@
+WITH SA2Population AS (
+    SELECT
+        sa2_code, 
+        total_people,
+        COALESCE("0-4_people", 0) + COALESCE("5-9_people", 0) + COALESCE("10-14_people", 0) + COALESCE("15-19_people", 0) AS young_population
+        r.geom AS sa2_geom
+    FROM population 
+    JOIN regions r ON p.sa2_code = r.SA2_CODE21 #here I add a column named sa2_geom , in order to use it in the catchement spatial join
+    GROUP BY sa2_code
+    HAVING SUM(total_people) >= 100 
+)
+
+
+
+with BusinessMetric AS (
+    SELECT
+        b.sa2_name, #this is an optional column
+        b.sa2_code, 
+        b.industry_code,
+        SUM(COALESCE(b.total_businesses, 0)) * 1000.0 / NULLIF(p.total_population, 0) AS business_rate
+    FROM business b 
+    JOIN SA2Population p ON b.sa2_code = p.sa2_code 
+    WHERE b.industry_code IN () #industry code needs to be added in the brackets
+    GROUP BY b.sa2_code, b.industry_code  #should we need to group by the population?
+)
+
+
+
+
+with StopsMetric AS (
+    SELECT
+        s.sa2_code,
+        COUNT(s.stop_id) AS num_stops
+    FROM stops s
+    JOIN SA2Population p ON s.sa2_code = p.sa2_code 
+    GROUP BY s.sa2_code
+)
+
+
+with SchoolsMetric AS (
+    SELECT
+        p.sa2_code,
+        COUNT(DISTINCT sc.use_id) * 1000.0 / NULLIF(p.young_population, 0) AS school_rate
+    FROM school sc #the table name needs to be modified as there are threee tables
+    JOIN SA2Population p ON ST_Intersects(sc.geom, p.sa2_geom) #this function needs to be considered. These two geometries are multi-polygon , maybe we need to use other functions
+    GROUP BY p.sa2_code, p.young_population #should we need to group by the population?
+)
+
+
+
+#The name of the table needs to be modified
+with POIMetric AS (
+    SELECT
+        poi.sa2_code, 
+        COUNT(*) AS poi_count 
+    FROM poi_table poi 
+    JOIN SA2Population p ON poi.sa2_code = p.sa2_code #filter out the SA2 regions with population < 100
+    WHERE poi.poi_type IN () #need to add the selected POI groups
+    GROUP BY poi.sa2_code 
+)
+
+
+
+
+#This CTE is used to combine all the metrics into a single table
+#consider whether to use the sa2_name column
+with CombinedMetrics AS (
+    SELECT
+        p.sa2_code,
+        p.total_population, 
+        p.young_population, 
+        COALESCE(bm.business_rate, 0) AS business_rate,
+        COALESCE(sm.stops_count, 0) AS stops_count,
+        COALESCE(scm.school_rate, 0) AS school_rate,
+        COALESCE(pm.poi_count, 0) AS poi_count
+    FROM SA2Population p 
+    LEFT JOIN BusinessMetric bm ON p.sa2_code = bm.sa2_code
+    LEFT JOIN StopsMetric sm ON p.sa2_code = sm.sa2_code
+    LEFT JOIN SchoolsMetric scm ON p.sa2_code = scm.sa2_code
+    LEFT JOIN POIMetric pm ON p.sa2_code = pm.sa2_code 
+)
+
+
+
+
+with MetricsStats AS (
+    SELECT
+        AVG(business_rate) AS avg_business,
+        STDDEV_SAMP(business_rate) AS stddev_business, 
+        AVG(stops_count) AS avg_stops,
+        STDDEV_SAMPP(stops_count) AS stddev_stops,
+        AVG(school_rate) AS avg_schools,
+        STDDEV_SAMP(school_rate) AS stddev_schools,
+        AVG(poi_count) AS avg_poi,
+        STDDEV_SAMPP(poi_count) AS stddev_poi
+    FROM CombinedMetrics
+)
+
+
+
+#I have already considered the edge cases where the standard deviation is 0
+with ZScores AS (
+    SELECT
+        cm.sa2_code, #consider whether we need to add the sa2_name
+        CASE
+            WHEN ms.stddev_business = 0 THEN 0
+            ELSE (cm.business_rate - ms.avg_business) / ms.stddev_business
+        END AS z_business,
+        CASE
+            WHEN ms.stddev_stops = 0 THEN 0
+            ELSE (cm.stops_count - ms.avg_stops) / ms.stddev_stops
+        END AS z_stops,
+        CASE
+            WHEN ms.stddev_schools = 0 THEN 0
+            ELSE (cm.school_rate - ms.avg_schools) / ms.stddev_schools
+        END AS z_schools,
+        CASE
+            WHEN ms.stddev_poi = 0 THEN 0
+            ELSE (cm.poi_count - ms.avg_poi) / ms.stddev_poi
+        END AS z_poi
+    FROM CombinedMetrics cm, MetricsStats ms -- Cross join to make stats available for each row
+)
+
+
+#This is my final table for sigmoid function for each SA2 region
+#consider whether we need to add the sa2_name
+#Sigmoid function S(x) = 1 / (1 + exp(-x))
+with score AS (
+    SELECT
+    z.sa2_code,
+    z.z_business,
+    z.z_stops,
+    z.z_schools,
+    z.z_poi,
+    COALESCE(z.z_business, 0) + COALESCE(z.z_stops, 0) + COALESCE(z.z_schools, 0) + COALESCE(z.z_poi, 0) AS z_total,
+    1.0 / (1.0 + EXP(-(COALESCE(z.z_business, 0) + COALESCE(z.z_stops, 0) + COALESCE(z.z_schools, 0) + COALESCE(z.z_poi, 0)))) AS final_score
+    #I use float number here to avoid the overflow of the exponential function
+FROM ZScores z
+ORDER BY final_score DESC; 
+)
